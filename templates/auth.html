@@ -1,0 +1,366 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if request.endpoint == 'register' %}
+        Create Account | Spendora
+    {% else %}
+        Login | Spendora
+    {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+.auth-content {
+    width: min(1050px, 94%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-layout {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+    background: #191d1b;
+    border: 1px solid #303936;
+    border-radius: 22px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+}
+
+.auth-intro {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 55px 45px;
+    background:
+        radial-gradient(circle at 10% 10%, rgba(53, 211, 154, .15), transparent 45%),
+        #151a18;
+    border-right: 1px solid #303936;
+}
+
+.auth-badge {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    margin-bottom: 28px;
+    color: #64e6b3;
+    background: rgba(53, 211, 154, .09);
+    border: 1px solid rgba(53, 211, 154, .23);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.auth-intro h1 {
+    margin: 0 0 18px;
+    color: #f4f7f5;
+    font-size: clamp(32px, 4vw, 46px);
+    line-height: 1.12;
+    letter-spacing: -1.8px;
+}
+
+.auth-intro h1 span {
+    color: #35d39a;
+}
+
+.auth-description {
+    max-width: 380px;
+    color: #a0aaa5;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.auth-features {
+    display: grid;
+    gap: 16px;
+    margin-top: 34px;
+}
+
+.auth-feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #d5ded9;
+    font-size: 13px;
+}
+
+.auth-feature-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    color: #35d39a;
+    background: rgba(53, 211, 154, .1);
+    border: 1px solid rgba(53, 211, 154, .15);
+    border-radius: 10px;
+}
+
+.auth-form-panel {
+    padding: 45px 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.auth-form-panel h2 {
+    margin: 0 0 10px;
+    font-size: 28px;
+    letter-spacing: -0.7px;
+}
+
+.auth-form-description {
+    margin: 0 0 28px;
+    color: #9ba5a0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.auth-form {
+    width: 100%;
+}
+
+.auth-form input {
+    margin-bottom: 20px;
+}
+
+.auth-form label {
+    margin-bottom: 9px;
+}
+
+.auth-form button,
+.auth-submit {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 4px;
+}
+
+.auth-links {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+    color: #aab4af;
+    font-size: 12px;
+}
+
+.auth-links a,
+.auth-switch a {
+    color: #55dda8;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.auth-links a:hover,
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+.auth-switch {
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid #303936;
+    color: #aab4af;
+    text-align: center;
+    font-size: 13px;
+}
+
+.auth-form input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+}
+
+.auth-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 20px;
+    color: #aab4af;
+    font-size: 12px;
+}
+
+@media (max-width: 760px) {
+    .auth-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-intro {
+        padding: 30px 26px;
+        border-right: none;
+        border-bottom: 1px solid #303936;
+    }
+
+    .auth-intro h1 {
+        font-size: 33px;
+    }
+
+    .auth-features {
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    .auth-form-panel {
+        padding: 32px 25px;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+
+    <section class="auth-intro">
+        <div class="auth-badge">
+            <span>✦</span>
+            YOUR MONEY, YOUR RULES
+        </div>
+
+        {% if request.endpoint == 'register' %}
+            <h1>Start your<br>money glow-up<span>.</span></h1>
+            <p class="auth-description">
+                Create your Spendora account and build smarter money
+                habits, one small step at a time.
+            </p>
+        {% else %}
+            <h1>Make your money<br>make <span>sense.</span></h1>
+            <p class="auth-description">
+                Your personal space to track expenses, understand
+                spending, and feel more in control of your finances.
+            </p>
+        {% endif %}
+
+        <div class="auth-features">
+            <div class="auth-feature">
+                <span class="auth-feature-icon">↗</span>
+                <span>Track income and expenses in one place</span>
+            </div>
+
+            <div class="auth-feature">
+                <span class="auth-feature-icon">◎</span>
+                <span>Stay on top of your monthly budget</span>
+            </div>
+
+            <div class="auth-feature">
+                <span class="auth-feature-icon">▤</span>
+                <span>Understand your spending habits</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-form-panel">
+
+        {% if request.endpoint == 'register' %}
+
+            <h2>Create your account</h2>
+            <p class="auth-form-description">
+                Your fresh start begins here.
+            </p>
+
+            <form class="auth-form" method="POST"
+                  action="{{ url_for('register') }}">
+
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Choose a username"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="email">Email address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="At least 6 characters"
+                    minlength="6"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <label for="confirm_password">Confirm password</label>
+                <input
+                    type="password"
+                    id="confirm_password"
+                    name="confirm_password"
+                    placeholder="Enter your password again"
+                    minlength="6"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <button class="auth-submit" type="submit">
+                    Create account &nbsp; →
+                </button>
+            </form>
+
+            <div class="auth-switch">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Log in</a>
+            </div>
+
+        {% else %}
+
+            <h2>Welcome back 👋</h2>
+            <p class="auth-form-description">
+                Log in to pick up where you left off.
+            </p>
+
+            <form class="auth-form" method="POST"
+                  action="{{ url_for('login') }}">
+
+                <label for="identifier">Email or username</label>
+                <input
+                    type="text"
+                    id="identifier"
+                    name="identifier"
+                    placeholder="Enter your email or username"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button class="auth-submit" type="submit">
+                    Log in to Spendora &nbsp; →
+                </button>
+            </form>
+
+            <div class="auth-links">
+                <span>New to Spendora?
+                    <a href="{{ url_for('register') }}">Create account</a>
+                </span>
+                <a href="{{ url_for('forgot_password') }}">
+                    Forgot password?
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+</div>
+{% endblock %}

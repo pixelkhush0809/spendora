@@ -1,0 +1,407 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | SPENDORA</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #f2f7f4;
+            background:
+                radial-gradient(ellipse at top left, #183b2c 0%, transparent 42%),
+                #111614;
+        }
+
+        .auth-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+            max-width: 920px;
+            min-height: 600px;
+            overflow: hidden;
+            border: 1px solid #303a34;
+            border-radius: 24px;
+            background: #1c231f;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35);
+        }
+
+        .brand-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 45px 38px;
+            background: linear-gradient(145deg, #1e4935, #182b22 70%);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            background: #54d99a;
+            color: #102219;
+            font-size: 25px;
+        }
+
+        .brand-content h1 {
+            margin-bottom: 18px;
+            font-size: 38px;
+            line-height: 1.2;
+            letter-spacing: -1px;
+        }
+
+        .brand-content h1 span {
+            color: #5be0a1;
+        }
+
+        .brand-content p {
+            max-width: 330px;
+            color: #c0d2c7;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .brand-footer {
+            color: #a5c2b0;
+            font-size: 12px;
+        }
+
+        .form-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 38px;
+        }
+
+        .form-panel h2 {
+            margin-bottom: 9px;
+            font-size: 29px;
+        }
+
+        .subtitle {
+            margin-bottom: 24px;
+            color: #9ca9a1;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #dce6df;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 14px;
+            outline: none;
+            border: 1px solid #39443d;
+            border-radius: 10px;
+            background: #151b17;
+            color: #f3f7f4;
+            font: inherit;
+            font-size: 13px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            border-color: #54d99a;
+            box-shadow: 0 0 0 3px rgba(84, 217, 154, 0.1);
+        }
+
+        input::placeholder {
+            color: #6f7c73;
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 65px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #66dda4;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .submit-btn {
+            width: 100%;
+            min-height: 49px;
+            margin-top: 5px;
+            border: none;
+            border-radius: 10px;
+            background: #50d493;
+            color: #10251a;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            background: #71e7ac;
+        }
+
+        a {
+            color: #61dda2;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: #9af2c3;
+            text-decoration: underline;
+        }
+
+        .bottom-text {
+            margin-top: 22px;
+            color: #9ca9a1;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .messages {
+            margin-bottom: 17px;
+        }
+
+        .message {
+            margin-bottom: 8px;
+            padding: 11px 13px;
+            border: 1px solid #39443d;
+            border-radius: 9px;
+            background: #252e28;
+            color: #e6eee8;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .message.success {
+            border-color: #2c7952;
+            color: #7be7ae;
+        }
+
+        .message.error {
+            border-color: #784343;
+            color: #ffaaaa;
+        }
+
+        .message.info {
+            border-color: #42647a;
+            color: #a8dcfa;
+        }
+
+        .password-hint {
+            display: block;
+            margin-top: 7px;
+            color: #849188;
+            font-size: 11px;
+        }
+
+        @media (max-width: 720px) {
+            .auth-container {
+                grid-template-columns: 1fr;
+                max-width: 440px;
+            }
+
+            .brand-panel {
+                min-height: 170px;
+                gap: 25px;
+                padding: 24px;
+            }
+
+            .brand-content h1 {
+                margin-bottom: 0;
+                font-size: 27px;
+            }
+
+            .brand-content p,
+            .brand-footer {
+                display: none;
+            }
+
+            .form-panel {
+                padding: 28px 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="auth-container">
+
+        <section class="brand-panel">
+            <div class="brand">
+                <span class="brand-icon">₹</span>
+                <span>SPENDORA</span>
+            </div>
+
+            <div class="brand-content">
+                <h1>Build better<br>money habits.<br><span>Start today.</span></h1>
+                <p>
+                    Create your personal account to organize expenses,
+                    monitor your savings, and plan your financial future.
+                </p>
+            </div>
+
+            <div class="brand-footer">
+                Your financial journey starts here.
+            </div>
+        </section>
+
+        <section class="form-panel">
+            <h2>Create account ✨</h2>
+            <p class="subtitle">
+                Join SPENDORA and take control of your money.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="messages">
+                        {% for category, message in messages %}
+                            <div class="message {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}">
+                <div class="form-group">
+                    <label for="username">Full name</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your name"
+                        autocomplete="name"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        maxlength="254"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            autocomplete="new-password"
+                            minlength="6"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('password', this)"
+                        >Show</button>
+                    </div>
+                    <small class="password-hint">
+                        Use at least 6 characters.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm password</label>
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Enter your password again"
+                            autocomplete="new-password"
+                            minlength="6"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('confirm_password', this)"
+                        >Show</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Create Account →
+                </button>
+            </form>
+
+            <p class="bottom-text">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Sign in</a>
+            </p>
+        </section>
+
+    </main>
+
+    <script>
+        function togglePassword(inputId, button) {
+            const input = document.getElementById(inputId);
+
+            if (input.type === "password") {
+                input.type = "text";
+                button.textContent = "Hide";
+            } else {
+                input.type = "password";
+                button.textContent = "Show";
+            }
+        }
+    </script>
+</body>
+</html>

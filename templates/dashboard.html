@@ -1,0 +1,955 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Spendora{% endblock %}
+
+{% block content %}
+<style>
+    .spendora-dashboard {
+        color: #f3f4f6;
+        padding: 24px;
+        max-width: 1500px;
+        margin: 0 auto;
+    }
+
+    .dashboard-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 26px;
+    }
+
+    .dashboard-header h1 {
+        margin: 0;
+        font-size: clamp(25px, 4vw, 34px);
+        font-weight: 800;
+        color: #f9fafb;
+    }
+
+    .dashboard-header p {
+        margin: 7px 0 0;
+        color: #9ca3af;
+        font-size: 14px;
+    }
+
+    .dashboard-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .spendora-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 16px;
+        border: 1px solid #374151;
+        border-radius: 11px;
+        background: #18251d;
+        color: #f9fafb;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        transition: 0.2s ease;
+    }
+
+    .spendora-btn:hover {
+        border-color: #a3e635;
+        color: #a3e635;
+        transform: translateY(-1px);
+    }
+
+    .spendora-btn.primary {
+        background: #a3e635;
+        color: #17251d;
+        border-color: #a3e635;
+    }
+
+    .spendora-btn.primary:hover {
+        background: #bef264;
+        color: #17251d;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .summary-card {
+        min-width: 0;
+        padding: 23px;
+        border: 1px solid #29382e;
+        border-radius: 18px;
+        background: linear-gradient(145deg, #18251d, #111a15);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .summary-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .summary-label {
+        color: #9ca3af;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .summary-icon {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(163, 230, 53, 0.12);
+        font-size: 20px;
+    }
+
+    .summary-value {
+        overflow-wrap: anywhere;
+        font-size: clamp(22px, 3vw, 30px);
+        font-weight: 800;
+        color: #f9fafb;
+        letter-spacing: -0.7px;
+    }
+
+    .summary-card.income .summary-icon {
+        background: rgba(52, 211, 153, 0.12);
+    }
+
+    .summary-card.income .summary-value {
+        color: #6ee7b7;
+    }
+
+    .summary-card.expenses .summary-icon {
+        background: rgba(251, 113, 133, 0.12);
+    }
+
+    .summary-card.balance .summary-value {
+        color: #a3e635;
+    }
+
+    .dashboard-section {
+        margin-bottom: 25px;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+
+    .section-heading h2 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 800;
+        color: #f9fafb;
+    }
+
+    .section-heading p {
+        margin: 5px 0 0;
+        font-size: 12px;
+        color: #9ca3af;
+    }
+
+    .chart-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: stretch;
+    }
+
+    .dashboard-panel {
+        min-width: 0;
+        padding: 22px;
+        border: 1px solid #29382e;
+        border-radius: 18px;
+        background: #141e18;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .panel-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .panel-header h3 {
+        margin: 0;
+        color: #f9fafb;
+        font-size: 16px;
+        font-weight: 750;
+    }
+
+    .panel-header p {
+        margin: 6px 0 0;
+        color: #9ca3af;
+        font-size: 12px;
+    }
+
+    .year-chip {
+        flex-shrink: 0;
+        padding: 7px 10px;
+        border-radius: 9px;
+        color: #bef264;
+        background: rgba(163, 230, 53, 0.1);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .chart-container {
+        position: relative;
+        width: 100%;
+        height: 300px;
+        min-height: 250px;
+    }
+
+    .pie-container {
+        position: relative;
+        width: 100%;
+        height: 300px;
+        min-height: 250px;
+    }
+
+    .chart-status {
+        min-height: 18px;
+        margin: 12px 0 0;
+        color: #a3e635;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .month-form {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .month-form label {
+        color: #9ca3af;
+        font-size: 12px;
+    }
+
+    .month-form select {
+        max-width: 145px;
+        padding: 9px 10px;
+        border: 1px solid #374151;
+        border-radius: 9px;
+        outline: none;
+        background: #101813;
+        color: #f9fafb;
+        font-size: 12px;
+    }
+
+    .month-form select:focus {
+        border-color: #a3e635;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    .transactions-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 580px;
+    }
+
+    .transactions-table th {
+        padding: 13px 12px;
+        text-align: left;
+        color: #9ca3af;
+        background: #111a15;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        border-bottom: 1px solid #29382e;
+    }
+
+    .transactions-table td {
+        padding: 15px 12px;
+        color: #e5e7eb;
+        font-size: 13px;
+        border-bottom: 1px solid rgba(55, 65, 81, 0.45);
+        vertical-align: middle;
+    }
+
+    .transactions-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .transaction-name {
+        font-weight: 700;
+        color: #f9fafb;
+    }
+
+    .transaction-category {
+        display: inline-block;
+        padding: 5px 9px;
+        border: 1px solid #374151;
+        border-radius: 20px;
+        color: #d1d5db;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .type-pill {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .type-pill.income {
+        color: #6ee7b7;
+        background: rgba(52, 211, 153, 0.1);
+    }
+
+    .type-pill.expense {
+        color: #fda4af;
+        background: rgba(251, 113, 133, 0.1);
+    }
+
+    .amount-income {
+        color: #6ee7b7 !important;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .amount-expense {
+        color: #fda4af !important;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .transaction-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .transaction-actions a {
+        color: #a3e635;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .transaction-actions a:hover {
+        text-decoration: underline;
+    }
+
+    .empty-state {
+        padding: 35px 15px;
+        text-align: center;
+        color: #9ca3af;
+        font-size: 13px;
+    }
+
+    .empty-state .empty-icon {
+        margin-bottom: 10px;
+        font-size: 32px;
+    }
+
+    .panel-footer {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 16px;
+    }
+
+    .panel-footer a {
+        color: #a3e635;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .panel-footer a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+        .chart-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .summary-card.balance {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .spendora-dashboard {
+            padding: 14px;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .summary-card.balance {
+            grid-column: auto;
+        }
+
+        .summary-card {
+            padding: 18px;
+        }
+
+        .dashboard-panel {
+            padding: 15px;
+        }
+
+        .chart-container,
+        .pie-container {
+            height: 260px;
+        }
+
+        .dashboard-header {
+            align-items: flex-start;
+        }
+
+        .dashboard-actions {
+            width: 100%;
+        }
+
+        .dashboard-actions .spendora-btn {
+            flex: 1;
+        }
+
+        .panel-header {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<div class="spendora-dashboard">
+
+    <!-- HEADER -->
+    <header class="dashboard-header">
+        <div>
+            <h1>Hey, {{ session.get('username', 'there') }}! 👋</h1>
+            <p>Your money, your goals, your rules. Here's your financial snapshot.</p>
+        </div>
+
+        
+    </header>
+
+    <!-- SUMMARY CARDS -->
+    <section class="summary-grid">
+
+        <article class="summary-card income">
+            <div class="summary-top">
+                <span class="summary-label">Income This Month</span>
+                <span class="summary-icon">↗️</span>
+            </div>
+            <div class="summary-value">
+                ₹{{ "%.2f"|format(monthly_income|default(0)|float) }}
+            </div>
+        </article>
+
+        <article class="summary-card expenses">
+            <div class="summary-top">
+                <span class="summary-label">Expenses This Month</span>
+                <span class="summary-icon">↘️</span>
+            </div>
+            <div class="summary-value">
+                ₹{{ "%.2f"|format(monthly_expenses|default(0)|float) }}
+            </div>
+        </article>
+
+        <article class="summary-card balance">
+            <div class="summary-top">
+                <span class="summary-label">Overall Balance</span>
+                <span class="summary-icon">💚</span>
+            </div>
+            <div class="summary-value">
+                ₹{{ "%.2f"|format(balance|default(0)|float) }}
+            </div>
+        </article>
+
+    </section>
+
+    <!-- CHARTS -->
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <h2>Your Spending Analytics 📊</h2>
+                <p>A clearer picture of where your money goes.</p>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+
+            <!-- MONTHLY BAR CHART -->
+            <article class="dashboard-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Monthly Expenses</h3>
+                        <p>Expenses across the calendar year</p>
+                    </div>
+                    <span class="year-chip">{{ current_year }}</span>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="monthlyExpenseChart"></canvas>
+                </div>
+
+                <p id="monthlyChartStatus" class="chart-status" role="status"></p>
+            </article>
+
+            <!-- CATEGORY PIE CHART -->
+            <article class="dashboard-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Expense Breakdown</h3>
+                        <p>Categories for your selected month</p>
+                    </div>
+
+                    <form class="month-form" method="GET"
+                          action="{{ url_for('dashboard') }}">
+                        <label for="month">Month</label>
+                        <select id="month" name="month"
+                                onchange="this.form.submit()">
+                            {% for month_number in range(1, 13) %}
+                                <option value="{{ month_number }}"
+                                    {% if month_number == selected_month %}selected{% endif %}>
+                                    {{ [
+                                        'January', 'February', 'March',
+                                        'April', 'May', 'June', 'July',
+                                        'August', 'September', 'October',
+                                        'November', 'December'
+                                    ][month_number - 1] }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </div>
+
+                <div class="pie-container">
+                    <canvas id="categoryExpenseChart"></canvas>
+                </div>
+
+                <p id="categoryChartStatus" class="chart-status" role="status"></p>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- RECENT TRANSACTIONS -->
+    <section class="dashboard-section">
+        <article class="dashboard-panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Recent Transactions 🧾</h3>
+                    <p>Your latest five income and expense records</p>
+                </div>
+                <a href="{{ url_for('transactions') }}" class="spendora-btn">
+                    View All
+                </a>
+            </div>
+
+            {% if recent_transactions %}
+                <div class="table-wrapper">
+                    <table class="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for transaction in recent_transactions %}
+                                {% set kind = transaction.transaction_type|default('Expense') %}
+                                <tr>
+                                    <td>
+                                        <span class="transaction-name">
+                                            {{ transaction.description }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="transaction-category">
+                                            {{ transaction.category|default('Other') }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="type-pill {{ 'income' if kind|lower == 'income' else 'expense' }}">
+                                            {{ kind }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {% if transaction.date %}
+                                            {{ transaction.date }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="{{ 'amount-income' if kind|lower == 'income' else 'amount-expense' }}">
+                                        {{ '+' if kind|lower == 'income' else '-' }}₹{{ "%.2f"|format(transaction.amount|float) }}
+                                    </td>
+
+                                    <td>
+                                        <div class="transaction-actions">
+                                            <a href="{{ url_for(
+                                                'edit_transaction',
+                                                transaction_type=kind|lower,
+                                                transaction_id=transaction.id
+                                            ) }}">Edit</a>
+
+                                            <a href="{{ url_for(
+                                                'delete_transaction',
+                                                transaction_type=kind|lower,
+                                                transaction_id=transaction.id
+                                            ) }}"
+                                            onclick="return confirm('Are you sure you want to delete this transaction?');">
+                                                Delete
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">🌱</div>
+                    <p>No transactions yet. Add your first income or expense to get started!</p>
+                    <a href="{{ url_for('add_expense') }}" class="spendora-btn primary">
+                        Add Your First Expense
+                    </a>
+                </div>
+            {% endif %}
+
+            <div class="panel-footer">
+                <a href="{{ url_for('transactions') }}">See all transactions →</a>
+            </div>
+
+        </article>
+    </section>
+
+</div>
+
+<!-- CHART DATA PROVIDED BY FLASK -->
+<div id="dashboardChartData" hidden
+     data-monthly-labels='{{ monthly_expense_labels|tojson|forceescape }}'
+     data-monthly-values='{{ monthly_expense_data|tojson|forceescape }}'
+     data-category-labels='{{ category_labels|tojson|forceescape }}'
+     data-category-values='{{ category_data|tojson|forceescape }}'>
+</div>
+
+<!-- LOAD CHART.JS, THEN INITIALIZE BOTH CHARTS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+(function () {
+    "use strict";
+
+    function showStatus(id, message) {
+        const element = document.getElementById(id);
+        if (element) {
+            element.textContent = message;
+        }
+    }
+
+    function initializeCharts() {
+        const dataElement = document.getElementById("dashboardChartData");
+
+        if (!dataElement) {
+            showStatus("monthlyChartStatus",
+                "Chart data is missing from dashboard.html.");
+            showStatus("categoryChartStatus",
+                "Chart data is missing from dashboard.html.");
+            return;
+        }
+
+        if (typeof Chart === "undefined") {
+            showStatus("monthlyChartStatus",
+                "Chart.js could not load. Check your internet connection or browser console.");
+            showStatus("categoryChartStatus",
+                "Chart.js could not load. Check your internet connection or browser console.");
+            console.error("Spendora: Chart.js is not available.");
+            return;
+        }
+
+        let monthLabels;
+        let monthValues;
+        let categoryLabels;
+        let categoryValues;
+
+        try {
+            monthLabels = JSON.parse(
+                dataElement.dataset.monthlyLabels || "[]"
+            );
+            monthValues = JSON.parse(
+                dataElement.dataset.monthlyValues || "[]"
+            );
+            categoryLabels = JSON.parse(
+                dataElement.dataset.categoryLabels || "[]"
+            );
+            categoryValues = JSON.parse(
+                dataElement.dataset.categoryValues || "[]"
+            );
+        } catch (error) {
+            console.error("Spendora: Could not parse chart data.", error);
+            showStatus("monthlyChartStatus",
+                "Could not read monthly chart data.");
+            showStatus("categoryChartStatus",
+                "Could not read category chart data.");
+            return;
+        }
+
+        monthValues = monthValues.map(value => {
+            const number = Number(value);
+            return Number.isFinite(number) ? number : 0;
+        });
+
+        categoryValues = categoryValues.map(value => {
+            const number = Number(value);
+            return Number.isFinite(number) ? number : 0;
+        });
+
+        const monthlyCanvas = document.getElementById("monthlyExpenseChart");
+        const categoryCanvas = document.getElementById("categoryExpenseChart");
+
+        if (!monthlyCanvas || !categoryCanvas) {
+            console.error("Spendora: One or both chart canvases are missing.");
+            showStatus("monthlyChartStatus",
+                "Monthly chart canvas is missing.");
+            showStatus("categoryChartStatus",
+                "Category chart canvas is missing.");
+            return;
+        }
+
+        try {
+            if (window.spendoraMonthlyChart) {
+                window.spendoraMonthlyChart.destroy();
+            }
+
+            if (window.spendoraCategoryChart) {
+                window.spendoraCategoryChart.destroy();
+            }
+
+            // Monthly expenses bar chart
+            window.spendoraMonthlyChart = new Chart(monthlyCanvas, {
+                type: "bar",
+                data: {
+                    labels: monthLabels,
+                    datasets: [{
+                        label: "Expenses (₹)",
+                        data: monthValues,
+                        backgroundColor: "#a3e635",
+                        hoverBackgroundColor: "#bef264",
+                        borderColor: "#84cc16",
+                        borderWidth: 1,
+                        borderRadius: 7,
+                        maxBarThickness: 35
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 700
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return " Expenses: ₹" +
+                                        Number(context.raw || 0).toLocaleString("en-IN", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        });
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: "#d1d5db",
+                                callback: function (value) {
+                                    return "₹" + Number(value).toLocaleString("en-IN");
+                                }
+                            },
+                            grid: {
+                                color: "rgba(255,255,255,0.08)"
+                            },
+                            border: {
+                                display: false
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: "#d1d5db"
+                            },
+                            grid: {
+                                display: false
+                            },
+                            border: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            const validCategories = categoryLabels
+                .map((label, index) => ({
+                    label: String(label || "Other"),
+                    amount: categoryValues[index] || 0
+                }))
+                .filter(item =>
+                    Number.isFinite(item.amount) && item.amount > 0
+                );
+
+            // Category expense pie chart
+            window.spendoraCategoryChart = new Chart(categoryCanvas, {
+                type: "pie",
+                data: {
+                    labels: validCategories.length
+                        ? validCategories.map(item => item.label)
+                        : ["No expenses yet"],
+                    datasets: [{
+                        data: validCategories.length
+                            ? validCategories.map(item => item.amount)
+                            : [1],
+                        backgroundColor: [
+                            "#a3e635",
+                            "#34d399",
+                            "#60a5fa",
+                            "#f472b6",
+                            "#fbbf24",
+                            "#a78bfa",
+                            "#fb7185",
+                            "#2dd4bf",
+                            "#c084fc",
+                            "#f97316",
+                            "#94a3b8",
+                            "#4ade80"
+                        ],
+                        borderColor: "#141e18",
+                        borderWidth: 3,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 700
+                    },
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: {
+                                color: "#e5e7eb",
+                                padding: 14,
+                                usePointStyle: true,
+                                pointStyle: "circle"
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    if (!validCategories.length) {
+                                        return "No expenses recorded";
+                                    }
+
+                                    const total = validCategories.reduce(
+                                        (sum, item) => sum + item.amount, 0
+                                    );
+                                    const amount = Number(context.raw || 0);
+                                    const percentage = total > 0
+                                        ? (amount / total * 100).toFixed(1)
+                                        : "0.0";
+
+                                    return " ₹" +
+                                        amount.toLocaleString("en-IN", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        }) + " (" + percentage + "%)";
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const currentYear = new Date().getFullYear();
+            const hasYearExpenses = monthValues.some(value => value > 0);
+
+            showStatus(
+                "monthlyChartStatus",
+                hasYearExpenses
+                    ? ""
+                    : "No expenses recorded for " + currentYear + " yet. Add an expense to see your chart."
+            );
+
+            showStatus(
+                "categoryChartStatus",
+                validCategories.length
+                    ? ""
+                    : "No expenses for this month yet. Add an expense to see your breakdown."
+            );
+
+            console.log("Spendora charts initialized.", {
+                monthLabels: monthLabels,
+                monthValues: monthValues,
+                categoryLabels: categoryLabels,
+                categoryValues: categoryValues
+            });
+
+        } catch (error) {
+            console.error("Spendora: Chart initialization failed.", error);
+            showStatus("monthlyChartStatus",
+                "The monthly chart could not be created. Check the browser console.");
+            showStatus("categoryChartStatus",
+                "The category chart could not be created. Check the browser console.");
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initializeCharts);
+    } else {
+        initializeCharts();
+    }
+})();
+</script>
+
+{% endblock %}

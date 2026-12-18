@@ -1,0 +1,550 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="reports-page">
+    <header class="reports-heading">
+        <div>
+            <h1>Financial Reports</h1>
+            <p>Your money, your overview.</p>
+        </div>
+        <div class="report-year">
+            <span>REPORT YEAR</span>
+            <strong>{{ report_year|default(2026) }}</strong>
+        </div>
+    </header>
+
+    <section class="summary-grid">
+        <div class="summary-card income-card">
+            <span class="summary-icon">↗</span>
+            <p>Total Income</p>
+            <h2>₹{{ "%.2f"|format(total_income|default(0)|float) }}</h2>
+        </div>
+
+        <div class="summary-card expense-card">
+            <span class="summary-icon">↘</span>
+            <p>Total Expenses</p>
+            <h2>₹{{ "%.2f"|format(total_expenses|default(0)|float) }}</h2>
+        </div>
+
+        <div class="summary-card balance-card">
+            <span class="summary-icon">₹</span>
+            <p>Net Balance</p>
+            <h2>₹{{ "%.2f"|format(balance|default(0)|float) }}</h2>
+        </div>
+    </section>
+
+    <section class="charts-grid">
+        <article class="chart-card">
+            <div class="chart-heading">
+                <div>
+                    <h3>Expenses by Category</h3>
+                    <p>Where your money goes</p>
+                </div>
+                <span class="chart-badge">CATEGORIES</span>
+            </div>
+
+            <div class="chart-container pie-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+            <p id="categoryEmpty" class="empty-message" hidden>
+                No expenses recorded by category yet.
+            </p>
+        </article>
+
+        <article class="chart-card monthly-card">
+            <div class="chart-heading">
+                <div>
+                    <h3>Monthly Expenses</h3>
+                    <p>Your spending from January to December</p>
+                </div>
+                <span class="chart-badge">MONTHLY</span>
+            </div>
+
+            <div class="chart-container monthly-container">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+
+            <div class="month-highlight" id="monthHighlight">
+                <span class="highlight-dot"></span>
+                <span id="monthHighlightText">Loading monthly expenses...</span>
+            </div>
+
+            <p id="monthlyEmpty" class="empty-message" hidden>
+                No expenses recorded for this year yet.
+            </p>
+        </article>
+    </section>
+</div>
+
+<script id="category-data" type="application/json">{{ category_rows|default([])|tojson }}</script>
+<script id="monthly-data" type="application/json">{{ monthly_rows|default([])|tojson }}</script>
+
+<style>
+.reports-page {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 0 32px;
+    color: #e8eee9;
+}
+
+.reports-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.reports-heading h1 {
+    margin: 0 0 7px;
+    color: #f1f5f2;
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 800;
+}
+
+.reports-heading p,
+.chart-heading p {
+    margin: 0;
+    color: #929c95;
+    font-size: 13px;
+}
+
+.report-year {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 17px;
+    border: 1px solid #303832;
+    border-radius: 12px;
+    background: #191e1b;
+}
+
+.report-year span {
+    color: #929c95;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.report-year strong {
+    color: #b8ff65;
+    font-size: 20px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.summary-card {
+    min-width: 0;
+    padding: 20px;
+    background: #191e1b;
+    border: 1px solid #303832;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .12);
+}
+
+.summary-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    margin-bottom: 13px;
+    border-radius: 11px;
+    font-size: 22px;
+    font-weight: 700;
+    background: #252d27;
+}
+
+.income-card { border-top: 3px solid #b8ff65; }
+.income-card .summary-icon { color: #b8ff65; }
+
+.expense-card { border-top: 3px solid #ff7777; }
+.expense-card .summary-icon { color: #ff7777; }
+
+.balance-card { border-top: 3px solid #8ea7ff; }
+.balance-card .summary-icon { color: #8ea7ff; }
+
+.summary-card p {
+    margin: 0 0 9px;
+    color: #a3ada6;
+    font-size: 13px;
+}
+
+.summary-card h2 {
+    margin: 0;
+    color: #f1f5f2;
+    font-size: clamp(18px, 2vw, 26px);
+    overflow-wrap: anywhere;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+.chart-card {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #303832;
+    border-radius: 16px;
+    background: #191e1b;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .12);
+}
+
+.chart-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.chart-heading h3 {
+    margin: 0 0 7px;
+    color: #f1f5f2;
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.chart-badge {
+    flex-shrink: 0;
+    padding: 6px 9px;
+    border: 1px solid #36452e;
+    border-radius: 8px;
+    background: #232c20;
+    color: #b8ff65;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+}
+
+.pie-container { height: 300px; }
+.monthly-container { height: 320px; }
+
+.month-highlight {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 18px;
+    padding: 12px;
+    border: 1px solid #303832;
+    border-radius: 10px;
+    background: #202621;
+    color: #c4cec7;
+    font-size: 12px;
+}
+
+.highlight-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #b8ff65;
+}
+
+.empty-message {
+    margin: 14px 0 0;
+    color: #929c95;
+    font-size: 13px;
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    .charts-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+    .reports-heading { align-items: flex-start; }
+    .summary-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .summary-card, .chart-card { padding: 16px; }
+    .chart-badge { font-size: 8px; }
+    .pie-container { height: 260px; }
+    .monthly-container { height: 280px; }
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+<script>
+(function () {
+    function readJSON(id) {
+        const element = document.getElementById(id);
+        if (!element) return [];
+
+        try {
+            const result = JSON.parse(element.textContent);
+            return Array.isArray(result) ? result : [];
+        } catch (error) {
+            console.error("Unable to read report data:", id, error);
+            return [];
+        }
+    }
+
+    function getField(row, names) {
+        for (const name of names) {
+            if (row && row[name] !== undefined && row[name] !== null) {
+                return row[name];
+            }
+        }
+        return null;
+    }
+
+    function getMonthIndex(value) {
+        if (value === null || value === undefined) return -1;
+
+        const text = String(value).trim().toLowerCase();
+
+        // Accept month numbers such as 9 or "09".
+        if (/^\d{1,2}$/.test(text)) {
+            const number = Number(text);
+            return number >= 1 && number <= 12 ? number - 1 : -1;
+        }
+
+        // Accept formats such as 2026-09 or 2026-09-15.
+        const numericDate = text.match(/^\d{4}[-/](\d{1,2})(?:[-/]\d{1,2})?$/);
+        if (numericDate) {
+            const number = Number(numericDate[1]);
+            return number >= 1 && number <= 12 ? number - 1 : -1;
+        }
+
+        // Accept full or abbreviated month names.
+        const months = [
+            "january", "february", "march", "april",
+            "may", "june", "july", "august",
+            "september", "october", "november", "december"
+        ];
+
+        return months.findIndex(function (month) {
+            return month === text || month.slice(0, 3) === text.slice(0, 3);
+        });
+    }
+
+    function money(value) {
+        return "₹" + Number(value || 0).toLocaleString("en-IN", {
+            maximumFractionDigits: 2,
+            minimumFractionDigits: 0
+        });
+    }
+
+    function initializeReports() {
+        const categoryRows = readJSON("category-data");
+        const monthlyRows = readJSON("monthly-data");
+
+        const monthNames = [
+            "Jan", "Feb", "Mar", "Apr",
+            "May", "Jun", "Jul", "Aug",
+            "Sept", "Oct", "Nov", "Dec"
+        ];
+
+        const categoryTotals = {};
+
+        categoryRows.forEach(function (row) {
+            const category = String(
+                getField(row, ["category", "name"]) || "Other"
+            );
+
+            const amount = Number(
+                getField(row, ["total", "amount", "expenses", "total_expense"])
+            ) || 0;
+
+            if (amount > 0) {
+                categoryTotals[category] = (categoryTotals[category] || 0) + amount;
+            }
+        });
+
+        const categoryLabels = Object.keys(categoryTotals);
+        const categoryValues = categoryLabels.map(function (label) {
+            return categoryTotals[label];
+        });
+
+        const categoryEmpty = document.getElementById("categoryEmpty");
+        const monthlyEmpty = document.getElementById("monthlyEmpty");
+
+        if (typeof Chart === "undefined") {
+            categoryEmpty.hidden = false;
+            monthlyEmpty.hidden = false;
+            categoryEmpty.textContent = "Charts could not load. Check your internet connection.";
+            monthlyEmpty.textContent = "Charts could not load. Check your internet connection.";
+            return;
+        }
+
+        if (categoryLabels.length === 0) {
+            categoryEmpty.hidden = false;
+        } else {
+            categoryEmpty.hidden = true;
+
+            new Chart(document.getElementById("categoryChart"), {
+                type: "doughnut",
+                data: {
+                    labels: categoryLabels,
+                    datasets: [{
+                        data: categoryValues,
+                        backgroundColor: [
+                            "#b8ff65", "#ff7777", "#75a7ff",
+                            "#ffc76a", "#c29bff", "#55d6be",
+                            "#ff9f70", "#91a49a"
+                        ],
+                        borderColor: "#191e1b",
+                        borderWidth: 3,
+                        hoverOffset: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "58%",
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: {
+                                color: "#aeb8b0",
+                                padding: 15,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return context.label + ": " + money(context.raw);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Build one total for each month, January through December.
+        const monthlyTotals = Array(12).fill(0);
+
+        monthlyRows.forEach(function (row) {
+            const monthValue = getField(row, [
+                "month", "month_number", "month_name", "date", "expense_month"
+            ]);
+
+            const amountValue = getField(row, [
+                "expenses", "total", "amount", "total_expense", "total_expenses"
+            ]);
+
+            const monthIndex = getMonthIndex(monthValue);
+            const amount = Number(amountValue) || 0;
+
+            if (monthIndex >= 0 && monthIndex < 12 && amount > 0) {
+                monthlyTotals[monthIndex] += amount;
+            }
+        });
+
+        const hasExpenses = monthlyTotals.some(function (amount) {
+            return amount > 0;
+        });
+
+        monthlyEmpty.hidden = hasExpenses;
+
+        // Always draw all 12 months, even if some totals are zero.
+        new Chart(document.getElementById("monthlyChart"), {
+            type: "bar",
+            data: {
+                labels: monthNames,
+                datasets: [{
+                    label: "Monthly expenses",
+                    data: monthlyTotals,
+                    backgroundColor: monthlyTotals.map(function (amount) {
+                        return amount > 0 ? "#b8ff65" : "#343d36";
+                    }),
+                    hoverBackgroundColor: "#d0ff9c",
+                    borderRadius: 6,
+                    borderSkipped: false,
+                    maxBarThickness: 36,
+                    minBarLength: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: "index",
+                    intersect: false
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return "Expenses: " + money(context.raw);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: "#aeb8b0",
+                            maxRotation: 45,
+                            minRotation: 0
+                        },
+                        grid: { display: false }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        suggestedMax: 100,
+                        ticks: {
+                            color: "#aeb8b0",
+                            callback: function (value) {
+                                return money(value);
+                            }
+                        },
+                        grid: { color: "#303832" }
+                    }
+                }
+            }
+        });
+
+        // Show the largest spending month underneath the chart.
+        let largestMonthIndex = -1;
+        let largestAmount = 0;
+
+        monthlyTotals.forEach(function (amount, index) {
+            if (amount > largestAmount) {
+                largestAmount = amount;
+                largestMonthIndex = index;
+            }
+        });
+
+        const highlight = document.getElementById("monthHighlightText");
+
+        if (largestMonthIndex >= 0) {
+            highlight.textContent =
+                "Highest spending: " + monthNames[largestMonthIndex] +
+                " · " + money(largestAmount);
+        } else {
+            highlight.textContent =
+                "No monthly expense totals were received. Check the Reports route in app.py.";
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initializeReports);
+    } else {
+        initializeReports();
+    }
+})();
+</script>
+
+{% endblock %}

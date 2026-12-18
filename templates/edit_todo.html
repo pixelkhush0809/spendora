@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Task | SPENDORA</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #101512;
+            color: #f4f7f4;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 480px;
+            padding: 30px;
+            border-radius: 18px;
+            background: #19221c;
+            border: 1px solid #293a30;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #55e6a5;
+        }
+
+        p {
+            color: #a7b5aa;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border-radius: 10px;
+            border: 1px solid #35483b;
+            background: #101712;
+            color: white;
+            font-size: 15px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button, .cancel {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 9px;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        button {
+            background: #55e6a5;
+            color: #102017;
+        }
+
+        .cancel {
+            background: #34463a;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>✎ Edit Task</h1>
+        <p>Update your task details below.</p>
+
+        <form method="POST">
+            <label for="title">Task name</label>
+            <input
+                id="title"
+                type="text"
+                name="title"
+                value="{{ task['title'] }}"
+                maxlength="200"
+                required
+            >
+
+            <label for="due_date">Due date</label>
+            <input
+                id="due_date"
+                type="date"
+                name="due_date"
+                value="{{ task['due_date'] or '' }}"
+            >
+
+            <div class="buttons">
+                <button type="submit">Save Changes</button>
+                <a class="cancel" href="{{ url_for('todos') }}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

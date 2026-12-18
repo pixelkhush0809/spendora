@@ -1,0 +1,189 @@
+
+{% extends "base.html" %}
+
+{% block title %}Choose Your Pixel Doll | SPENDORA{% endblock %}
+
+{% block head %}
+<style>
+    .avatar-page {
+        max-width: 950px;
+        margin: 35px auto;
+        padding: 25px;
+    }
+
+    .avatar-heading {
+        margin-bottom: 8px;
+        color: #f3f4f6;
+        font-size: 26px;
+        font-weight: 800;
+    }
+
+    .avatar-description {
+        margin-bottom: 30px;
+        color: #94a39a;
+        font-size: 14px;
+    }
+
+    .avatar-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .avatar-option {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 18px 12px;
+        background: #1a2420;
+        border: 2px solid #2b3932;
+        border-radius: 16px;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .avatar-option:hover {
+        border-color: #a3e635;
+        transform: translateY(-4px);
+    }
+
+    .avatar-option:has(input:checked) {
+        border-color: #a3e635;
+        background: rgba(163, 230, 53, .09);
+        box-shadow: 0 0 18px rgba(163, 230, 53, .12);
+    }
+
+    .avatar-option input {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        accent-color: #a3e635;
+        width: 17px;
+        height: 17px;
+        cursor: pointer;
+    }
+
+    .avatar-image {
+        width: 120px;
+        height: 135px;
+        object-fit: contain;
+        margin: 8px 0;
+        image-rendering: pixelated;
+    }
+
+    .avatar-name {
+        color: #f3f4f6;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .avatar-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    .save-avatar {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 10px;
+        background: #a3e635;
+        color: #101713;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .save-avatar:hover {
+        background: #bef264;
+    }
+
+    .cancel-avatar {
+        padding: 12px 24px;
+        border: 1px solid #2b3932;
+        border-radius: 10px;
+        color: #f3f4f6;
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+    .cancel-avatar:hover {
+        background: #202e26;
+    }
+
+    @media (max-width: 650px) {
+        .avatar-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .avatar-page {
+            padding: 18px;
+        }
+
+        .avatar-image {
+            width: 100px;
+            height: 115px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="avatar-page">
+
+    <h1 class="avatar-heading">Choose Your Pixel Doll ✨</h1>
+
+    <p class="avatar-description">
+        Pick a little character that represents you on SPENDORA.
+        You can change it whenever you like!
+    </p>
+
+    <form method="POST" action="{{ url_for('choose_avatar') }}">
+
+        <div class="avatar-grid">
+
+            {% for avatar in avatars %}
+
+            <label class="avatar-option">
+
+                <input
+                    type="radio"
+                    name="avatar"
+                    value="{{ avatar.filename }}"
+                    {% if avatar.filename == current_avatar %}checked{% endif %}
+                    required
+                >
+
+                <img
+                    class="avatar-image"
+                    src="{{ url_for('static', filename='avatar/' + avatar.filename) }}"
+                    alt="{{ avatar.name }}"
+                >
+
+                <span class="avatar-name">
+                    {{ avatar.name }}
+                </span>
+
+            </label>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="avatar-actions">
+            <button type="submit" class="save-avatar">
+                Save My Avatar ✓
+            </button>
+
+            <a href="{{ url_for('dashboard') }}" class="cancel-avatar">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}

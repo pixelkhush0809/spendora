@@ -1,0 +1,587 @@
+
+{% extends "base.html" %}
+
+{% block title %}Categories | SPENDORA{% endblock %}
+
+{% block content %}
+
+<style>
+.categories-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 26px;
+    color: #f4f7f5;
+}
+
+.categories-header {
+    margin-bottom: 26px;
+}
+
+.categories-header h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.categories-header p {
+    margin: 0;
+    color: #9db1a7;
+    font-size: 13px;
+}
+
+.category-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    min-height: 104px;
+    padding: 20px;
+    background: #142019;
+    border: 1px solid #29382f;
+    border-radius: 16px;
+}
+
+.stat-card span {
+    color: #9db1a7;
+    font-size: 12px;
+}
+
+.stat-card h2 {
+    margin: 14px 0 0;
+    color: #f5f7f6;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.stat-card.income h2 {
+    color: #34d399;
+}
+
+.stat-card.expense h2 {
+    color: #fb7185;
+}
+
+.category-panel {
+    margin-bottom: 22px;
+    overflow: hidden;
+    background: #142019;
+    border: 1px solid #29382f;
+    border-radius: 17px;
+}
+
+.panel-heading {
+    padding: 22px 24px;
+    border-bottom: 1px solid #29382f;
+}
+
+.panel-heading h2 {
+    margin: 0 0 7px;
+    font-size: 17px;
+}
+
+.panel-heading p {
+    margin: 0;
+    color: #9db1a7;
+    font-size: 12px;
+}
+
+.category-form {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr auto;
+    align-items: end;
+    gap: 14px;
+    padding: 22px 24px;
+}
+
+.form-field label {
+    display: block;
+    margin-bottom: 10px;
+    color: #d4ded8;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.form-field input,
+.form-field select {
+    width: 100%;
+    height: 47px;
+    box-sizing: border-box;
+    padding: 0 13px;
+    color: #f4f7f5;
+    background: #0c1510;
+    border: 1px solid #35463b;
+    border-radius: 10px;
+    outline: none;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+    border-color: #00d6a0;
+}
+
+.form-field select option {
+    background: #142019;
+}
+
+.save-category-btn {
+    height: 47px;
+    padding: 0 19px;
+    color: #06251c;
+    background: #00d6a0;
+    border: none;
+    border-radius: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.save-category-btn:hover {
+    background: #42e8ba;
+}
+
+.category-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 0 0 18px;
+}
+
+.filter-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 14px;
+    color: #a8bdb1;
+    background: #0e1712;
+    border: 1px solid #29382f;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.filter-link:hover,
+.filter-link.active {
+    color: #34d399;
+    background: #123329;
+    border-color: #17634a;
+}
+
+.category-list-panel {
+    padding: 22px 24px;
+    margin-bottom: 22px;
+    background: #142019;
+    border: 1px solid #29382f;
+    border-radius: 17px;
+}
+
+.category-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.category-list-header h2 {
+    margin: 0 0 7px;
+    font-size: 17px;
+}
+
+.category-list-header p {
+    margin: 0;
+    color: #9db1a7;
+    font-size: 12px;
+}
+
+.view-all-link {
+    color: #34d399;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.view-all-link:hover {
+    text-decoration: underline;
+}
+
+.category-items {
+    display: grid;
+    gap: 12px;
+}
+
+.category-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 17px;
+    background: #101a14;
+    border: 1px solid #29382f;
+    border-radius: 13px;
+}
+
+.category-item-main {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.category-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    color: #34d399;
+    background: #123329;
+    border-radius: 11px;
+    font-size: 18px;
+}
+
+.category-item.expense .category-icon {
+    color: #fb7185;
+    background: #302020;
+}
+
+.category-item strong {
+    display: block;
+    overflow-wrap: anywhere;
+    margin-bottom: 5px;
+    font-size: 13px;
+}
+
+.category-item small {
+    color: #9db1a7;
+    font-size: 11px;
+}
+
+.category-type-badge {
+    flex-shrink: 0;
+    padding: 9px 11px;
+    color: #34d399;
+    background: #123329;
+    border: 1px solid #20523f;
+    border-radius: 9px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.category-type-badge.expense {
+    color: #fb7185;
+    background: #302020;
+    border-color: #563333;
+}
+
+.empty-categories {
+    padding: 30px 15px;
+    color: #9db1a7;
+    text-align: center;
+    font-size: 13px;
+    border: 1px dashed #35463b;
+    border-radius: 12px;
+}
+
+@media (max-width: 850px) {
+    .category-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .save-category-btn {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+}
+
+@media (max-width: 650px) {
+    .categories-page {
+        padding: 17px;
+    }
+
+    .categories-header h1 {
+        font-size: 24px;
+    }
+
+    .category-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .category-form {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .save-category-btn {
+        grid-column: auto;
+    }
+
+    .panel-heading,
+    .category-list-panel {
+        padding: 18px;
+    }
+
+    .category-list-header {
+        align-items: flex-start;
+    }
+
+    .category-item {
+        padding: 13px;
+    }
+}
+</style>
+
+<div class="categories-page">
+
+    <header class="categories-header">
+        <h1>Your Categories</h1>
+        <p>Keep your money organized with separate income and expense categories.</p>
+    </header>
+
+    <!-- Category totals -->
+    <section class="category-stats">
+
+        <div class="stat-card">
+            <span>Total Categories</span>
+            <h2>{{ total_categories }}</h2>
+        </div>
+
+        <div class="stat-card income">
+            <span>Income Categories</span>
+            <h2>{{ income_count }}</h2>
+        </div>
+
+        <div class="stat-card expense">
+            <span>Expense Categories</span>
+            <h2>{{ expense_count }}</h2>
+        </div>
+
+    </section>
+
+    <!-- Add category form -->
+    <section class="category-panel">
+
+        <div class="panel-heading">
+            <h2>＋ Add Category</h2>
+            <p>Create a category to organize your income or expenses.</p>
+        </div>
+
+        <form class="category-form"
+              method="POST"
+              action="{{ url_for('categories') }}">
+
+            <div class="form-field">
+                <label for="name">Category Name</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="e.g. Salary, Freelance, Food"
+                    maxlength="60"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="category_type">Category Type</label>
+                <select id="category_type" name="category_type" required>
+                    <option value="expense" selected>↘ Expense</option>
+                    <option value="income">↗ Income</option>
+                </select>
+            </div>
+
+            <button class="save-category-btn" type="submit">
+                ✓ Save Category
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- Filters -->
+    <nav class="category-filters">
+
+        <a href="{{ url_for('categories') }}"
+           class="filter-link {% if selected_type == 'all' %}active{% endif %}">
+            ← All Categories
+        </a>
+
+        <a href="{{ url_for('categories', type='income') }}"
+           class="filter-link {% if selected_type == 'income' %}active{% endif %}">
+            ↗ Income
+        </a>
+
+        <a href="{{ url_for('categories', type='expense') }}"
+           class="filter-link {% if selected_type == 'expense' %}active{% endif %}">
+            ↘ Expense
+        </a>
+
+    </nav>
+
+    {% if selected_type == 'all' %}
+
+        <!-- Recent income categories -->
+        <section class="category-list-panel">
+
+            <div class="category-list-header">
+                <div>
+                    <h2>Recent Income Categories</h2>
+                    <p>{{ income_count }} income categories in total</p>
+                </div>
+
+                <a class="view-all-link"
+                   href="{{ url_for('categories', type='income', view='all') }}">
+                    View All ↗
+                </a>
+            </div>
+
+            <div class="category-items">
+
+                {% set found_income = namespace(value=false) %}
+
+                {% for category in categories %}
+                    {% if category.category_type == 'income' %}
+                        {% set found_income.value = true %}
+
+                        <div class="category-item income">
+                            <div class="category-item-main">
+                                <span class="category-icon">↗</span>
+                                <div>
+                                    <strong>{{ category.name }}</strong>
+                                    <small>Used to organize money received</small>
+                                </div>
+                            </div>
+
+                            <span class="category-type-badge">↗ Income</span>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                {% if not found_income.value %}
+                    <div class="empty-categories">
+                        No income categories yet. Add one above!
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <!-- Recent expense categories -->
+        <section class="category-list-panel">
+
+            <div class="category-list-header">
+                <div>
+                    <h2>Recent Expense Categories</h2>
+                    <p>{{ expense_count }} expense categories in total</p>
+                </div>
+
+                <a class="view-all-link"
+                   href="{{ url_for('categories', type='expense', view='all') }}">
+                    View All ↗
+                </a>
+            </div>
+
+            <div class="category-items">
+
+                {% set found_expense = namespace(value=false) %}
+
+                {% for category in categories %}
+                    {% if category.category_type == 'expense' %}
+                        {% set found_expense.value = true %}
+
+                        <div class="category-item expense">
+                            <div class="category-item-main">
+                                <span class="category-icon">↘</span>
+                                <div>
+                                    <strong>{{ category.name }}</strong>
+                                    <small>Used to organize money spent</small>
+                                </div>
+                            </div>
+
+                            <span class="category-type-badge expense">↘ Expense</span>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                {% if not found_expense.value %}
+                    <div class="empty-categories">
+                        No expense categories yet. Add one above!
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    {% else %}
+
+        <!-- Full list for selected type -->
+        <section class="category-list-panel">
+
+            <div class="category-list-header">
+                <div>
+                    {% if selected_type == 'income' %}
+                        <h2>All Income Categories</h2>
+                        <p>{{ income_count }} categories found</p>
+                    {% else %}
+                        <h2>All Expense Categories</h2>
+                        <p>{{ expense_count }} categories found</p>
+                    {% endif %}
+                </div>
+
+                <a class="view-all-link"
+                   href="{{ url_for('categories') }}">
+                    ← Back to Recent
+                </a>
+            </div>
+
+            <div class="category-items">
+
+                {% for category in categories %}
+                    <div class="category-item {{ category.category_type }}">
+
+                        <div class="category-item-main">
+                            <span class="category-icon">
+                                {% if category.category_type == 'income' %}
+                                    ↗
+                                {% else %}
+                                    ↘
+                                {% endif %}
+                            </span>
+
+                            <div>
+                                <strong>{{ category.name }}</strong>
+
+                                {% if category.category_type == 'income' %}
+                                    <small>Used to organize money received</small>
+                                {% else %}
+                                    <small>Used to organize money spent</small>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <span class="category-type-badge {{ category.category_type }}">
+                            {{ category.category_type }}
+                        </span>
+
+                    </div>
+                {% else %}
+                    <div class="empty-categories">
+                        No categories found for this type.
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

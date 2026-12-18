@@ -1,0 +1,286 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .budget-page {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .page-heading {
+        margin-bottom: 25px;
+    }
+
+    .page-heading h1 {
+        margin: 0 0 8px;
+        font-size: 30px;
+        color: var(--text-primary, #e8f0ec);
+    }
+
+    .page-heading p {
+        margin: 0;
+        color: var(--text-secondary, #9baea4);
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .summary-card {
+        padding: 22px;
+        border-radius: 16px;
+        background: var(--card-bg, #172a22);
+        border: 1px solid var(--border-color, #294337);
+    }
+
+    .summary-card p {
+        margin: 0 0 12px;
+        color: var(--text-secondary, #9baea4);
+        font-size: 14px;
+    }
+
+    .summary-card h2 {
+        margin: 0;
+        font-size: 27px;
+        color: var(--text-primary, #e8f0ec);
+        overflow-wrap: anywhere;
+    }
+
+    .budget-panel {
+        padding: 26px;
+        border-radius: 18px;
+        background: var(--card-bg, #172a22);
+        border: 1px solid var(--border-color, #294337);
+        margin-bottom: 24px;
+    }
+
+    .budget-panel h2 {
+        margin-top: 0;
+        color: var(--text-primary, #e8f0ec);
+    }
+
+    .budget-panel p {
+        color: var(--text-secondary, #9baea4);
+        line-height: 1.7;
+    }
+
+    .progress-track {
+        height: 14px;
+        width: 100%;
+        border-radius: 20px;
+        background: #2b3b33;
+        overflow: hidden;
+        margin: 20px 0 12px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        width: 0;
+        border-radius: 20px;
+        background: #55c98b;
+        transition: width 0.7s ease;
+    }
+
+    .progress-fill.warning {
+        background: #f0b84d;
+    }
+
+    .progress-fill.danger {
+        background: #f16d75;
+    }
+
+    .budget-status {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .budget-form {
+        display: flex;
+        gap: 12px;
+        align-items: end;
+        flex-wrap: wrap;
+        margin-top: 22px;
+    }
+
+    .form-group {
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 9px;
+        color: var(--text-primary, #e8f0ec);
+        font-size: 14px;
+    }
+
+    .form-group input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color, #385546);
+        background: var(--input-bg, #102019);
+        color: var(--text-primary, #e8f0ec);
+        font-size: 15px;
+        outline: none;
+    }
+
+    .form-group input:focus {
+        border-color: #55c98b;
+    }
+
+    .save-button {
+        padding: 13px 22px;
+        border: none;
+        border-radius: 10px;
+        background: #55c98b;
+        color: #102019;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .save-button:hover {
+        background: #70dda2;
+    }
+
+    .budget-note {
+        padding: 18px;
+        border-radius: 12px;
+        background: rgba(85, 201, 139, 0.08);
+        border: 1px solid rgba(85, 201, 139, 0.2);
+        color: var(--text-secondary, #b1c4b9);
+        line-height: 1.7;
+    }
+
+    @media (max-width: 750px) {
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .budget-panel {
+            padding: 19px;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+        }
+
+        .save-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="budget-page">
+    <div class="page-heading">
+        <h1>Monthly Budget</h1>
+        <p>Plan your spending, track your limits, and stay in control.</p>
+    </div>
+
+    <div class="summary-grid">
+        <div class="summary-card">
+            <p>Monthly Budget</p>
+            <h2>₹{{ "%.2f"|format(budget_amount|default(0)|float) }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Spent This Month</p>
+            <h2>₹{{ "%.2f"|format(monthly_spent|default(0)|float) }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Budget Remaining</p>
+            <h2>₹{{ "%.2f"|format(remaining_budget|default(0)|float) }}</h2>
+        </div>
+    </div>
+
+    <div class="budget-panel">
+        <h2>Spending Progress</h2>
+
+        <p>
+            You have spent ₹{{ "%.2f"|format(monthly_spent|default(0)|float) }}
+            out of your monthly budget of
+            ₹{{ "%.2f"|format(budget_amount|default(0)|float) }}.
+        </p>
+
+        <div class="progress-track">
+            <div
+                class="progress-fill"
+                id="budgetProgressFill"
+                role="progressbar"
+                aria-label="Monthly budget used"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="{{ budget_percent|default(0)|float }}"
+            ></div>
+        </div>
+
+        <p class="budget-status" id="budgetStatus">
+            {{ "%.1f"|format(budget_percent|default(0)|float) }}% of your budget used
+        </p>
+
+        <form class="budget-form" method="POST" action="{{ url_for('budget') }}">
+            <div class="form-group">
+                <label for="budget_amount">Set Your Monthly Budget (₹)</label>
+                <input
+                    type="number"
+                    id="budget_amount"
+                    name="budget_amount"
+                    min="0.01"
+                    step="0.01"
+                    value="{{ budget_amount|default(0) }}"
+                    placeholder="Enter your monthly budget"
+                    required
+                >
+            </div>
+
+            <button class="save-button" type="submit">Save Budget</button>
+        </form>
+    </div>
+
+    <div class="budget-note">
+        <strong>💡 Smart budgeting tip</strong>
+        <p>
+            Try to keep your spending within your monthly limit. Review your
+            expenses regularly and adjust your budget when your needs change.
+        </p>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const progressFill = document.getElementById("budgetProgressFill");
+    const budgetStatus = document.getElementById("budgetStatus");
+
+    const progressValue = Number(
+        "{{ budget_percent|default(0)|float }}"
+    );
+
+    const safeProgress = Number.isFinite(progressValue)
+        ? Math.max(0, Math.min(progressValue, 100))
+        : 0;
+
+    progressFill.style.width = safeProgress + "%";
+    progressFill.setAttribute("aria-valuenow", String(safeProgress));
+
+    if (progressValue >= 100) {
+        progressFill.classList.add("danger");
+        budgetStatus.textContent =
+            "Budget exceeded or fully used! Review your spending.";
+    } else if (progressValue >= 80) {
+        progressFill.classList.add("warning");
+        budgetStatus.textContent =
+            safeProgress.toFixed(1) + "% of your budget used. Spend carefully!";
+    } else {
+        budgetStatus.textContent =
+            safeProgress.toFixed(1) + "% of your budget used";
+    }
+});
+</script>
+{% endblock %}

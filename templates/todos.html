@@ -1,0 +1,715 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .todo-page {
+        --lime: #B8FF65;
+        --card: #191E1B;
+        --muted: #929C94;
+        --border: #2B332D;
+        color: #F3F6F0;
+        padding: 10px 0 32px;
+    }
+
+    .todo-page * {
+        box-sizing: border-box;
+        padding-left:10px;
+    }
+
+    .todo-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .todo-eyebrow {
+        color: var(--lime);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+    }
+
+    .todo-title {
+        color: #F3F6F0;
+        font-size: clamp(30px, 4vw, 43px);
+        line-height: 1.1;
+        letter-spacing: -1.8px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .todo-title span {
+        color: var(--lime);
+    }
+
+    .todo-subtitle {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+        margin-top: 12px;
+    }
+
+    .todo-date {
+        background: var(--card);
+        border: 1px solid var(--border);
+        padding: 12px 16px;
+        border-radius: 14px;
+        color: #DCE4DB;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .todo-date strong {
+        display: block;
+        color: var(--lime);
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    .todo-progress {
+        background: linear-gradient(120deg, #202A20, #191E1B 75%);
+        border: 1px solid #354332;
+        border-radius: 22px;
+        padding: 23px;
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+
+    .todo-progress-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 19px;
+    }
+
+    .todo-progress-title {
+        font-size: 15px;
+        font-weight: 750;
+    }
+
+    .todo-progress-caption {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .todo-progress-number {
+        color: var(--lime);
+        font-size: 25px;
+        font-weight: 850;
+    }
+
+    .todo-progress-track {
+        width: 100%;
+        height: 9px;
+        border-radius: 20px;
+        background: #303832;
+        overflow: hidden;
+    }
+
+    .todo-progress-fill {
+        height: 100%;
+        width: var(--progress, 0%);
+        background: var(--lime);
+        border-radius: inherit;
+        transition: width .35s ease;
+        box-shadow: 0 0 14px rgba(184, 255, 101, .28);
+    }
+
+    .todo-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+
+    .todo-stat {
+        padding: 17px;
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        background: var(--card);
+        min-width: 0;
+    }
+
+    .todo-stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    .todo-stat-label {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .todo-stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        background: #283225;
+        color: var(--lime);
+        font-size: 15px;
+    }
+
+    .todo-stat-value {
+        font-size: 27px;
+        font-weight: 800;
+        letter-spacing: -.7px;
+    }
+
+    .todo-stat-note {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 5px;
+    }
+
+    .todo-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(260px, .85fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .todo-panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 21px;
+        min-width: 0;
+    }
+
+    .todo-panel-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 19px;
+    }
+
+    .todo-panel-title {
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0;
+        color: #F3F6F0;
+    }
+
+    .todo-panel-subtitle {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 5px;
+    }
+
+    .todo-count-pill {
+        padding: 6px 10px;
+        background: #293225;
+        border: 1px solid #3A4933;
+        color: var(--lime);
+        font-size: 11px;
+        font-weight: 800;
+        border-radius: 20px;
+        white-space: nowrap;
+    }
+
+    .todo-form label {
+        display: block;
+        color: #DCE4DB;
+        font-size: 12px;
+        font-weight: 650;
+        margin-bottom: 8px;
+    }
+
+    .todo-input,
+    .todo-date-input {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        background: #111512;
+        color: #F3F6F0;
+        border: 1px solid #343D35;
+        border-radius: 12px;
+        padding: 13px 14px;
+        font: inherit;
+        font-size: 13px;
+        outline: none;
+        margin-bottom: 16px;
+        color-scheme: dark;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .todo-input:focus,
+    .todo-date-input:focus {
+        border-color: var(--lime);
+        box-shadow: 0 0 0 3px rgba(184, 255, 101, .08);
+    }
+
+    .todo-input::placeholder {
+        color: #737D74;
+    }
+
+    .todo-add-button {
+        width: 100%;
+        border: none;
+        border-radius: 12px;
+        padding: 13px 16px;
+        background: var(--lime);
+        color: #131811;
+        font-size: 13px;
+        font-weight: 850;
+        cursor: pointer;
+        transition: transform .2s, filter .2s;
+    }
+
+    .todo-add-button:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.06);
+    }
+
+    .todo-tip {
+        margin-top: 18px;
+        padding: 13px;
+        background: #202720;
+        border: 1px solid #303B30;
+        border-radius: 13px;
+        color: #ADB9AD;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .todo-tip strong {
+        color: var(--lime);
+    }
+
+    .todo-list {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+    }
+
+    .todo-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 15px;
+        background: #141915;
+        border: 1px solid #2D352E;
+        border-radius: 15px;
+        transition: border-color .2s, transform .2s;
+        min-width: 0;
+    }
+
+    .todo-item:hover {
+        border-color: #53644A;
+        transform: translateY(-1px);
+    }
+
+    .todo-item.is-complete {
+        background: #151B15;
+        opacity: .78;
+    }
+
+    .todo-check-form {
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    .todo-check-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 23px;
+        height: 23px;
+        border-radius: 8px;
+        border: 1.5px solid #65715F;
+        background: transparent;
+        color: #172012;
+        font-size: 14px;
+        font-weight: 900;
+        cursor: pointer;
+        transition: all .2s;
+    }
+
+    .todo-check-button:hover {
+        border-color: var(--lime);
+    }
+
+    .is-complete .todo-check-button {
+        background: var(--lime);
+        border-color: var(--lime);
+    }
+
+    .todo-item-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .todo-item-title {
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+        color: #EEF2EB;
+    }
+
+    .is-complete .todo-item-title {
+        text-decoration: line-through;
+        color: #8C978D;
+    }
+
+    .todo-item-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px;
+        margin-top: 8px;
+    }
+
+    .todo-meta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 10px;
+        color: #ADB8AC;
+        background: #252D26;
+        border-radius: 7px;
+        padding: 5px 7px;
+    }
+
+    .todo-meta-pill.overdue {
+        color: #FF9999;
+        background: #352222;
+    }
+
+    .todo-meta-pill.done {
+        color: var(--lime);
+        background: #263222;
+    }
+
+    .todo-delete-form {
+        flex-shrink: 0;
+    }
+
+    .todo-delete-button {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #7F8B80;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all .2s;
+    }
+
+    .todo-delete-button:hover {
+        background: #352222;
+        color: #FF9999;
+        border-color: #5A3333;
+    }
+
+    .todo-empty {
+        text-align: center;
+        padding: 35px 16px;
+        border: 1px dashed #3A453B;
+        border-radius: 16px;
+        background: #151A16;
+    }
+
+    .todo-empty-icon {
+        font-size: 34px;
+        margin-bottom: 12px;
+        color: var(--lime);
+    }
+
+    .todo-empty-title {
+        font-size: 15px;
+        font-weight: 800;
+        margin-bottom: 7px;
+    }
+
+    .todo-empty-text {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .todo-section-label {
+        color: #7E8A7E;
+        font-size: 10px;
+        font-weight: 850;
+        letter-spacing: 1.5px;
+        margin: 20px 0 10px;
+        text-transform: uppercase;
+    }
+
+    .todo-section-label:first-child {
+        margin-top: 0;
+    }
+
+    @media (max-width: 900px) {
+        .todo-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .todo-hero {
+            flex-direction: column;
+        }
+
+        .todo-stats {
+            gap: 9px;
+        }
+
+        .todo-stat {
+            padding: 12px;
+        }
+
+        .todo-stat-value {
+            font-size: 22px;
+        }
+
+        .todo-stat-label {
+            font-size: 11px;
+        }
+
+        .todo-stat-icon {
+            width: 26px;
+            height: 26px;
+        }
+
+        .todo-panel {
+            padding: 15px;
+        }
+
+        .todo-progress {
+            padding: 17px;
+        }
+    }
+</style>
+
+{% set task_list = todos|default(tasks|default([])) %}
+{% set total_tasks = task_list|length %}
+{% set completed_tasks = task_list|selectattr('completed')|list|length %}
+{% set pending_tasks = total_tasks - completed_tasks %}
+{% set progress = ((completed_tasks / total_tasks) * 100)|round|int if total_tasks else 0 %}
+
+<div class="todo-page">
+    <header class="todo-hero">
+        <div>
+            <div class="todo-eyebrow">YOUR SPACE · YOUR PACE</div>
+            <h1 class="todo-title">Make it <span>happen.</span></h1>
+            <p class="todo-subtitle">
+                Small steps. Big energy. Get your priorities in order and make today count.
+            </p>
+        </div>
+
+        <div class="todo-date">
+            <strong>{{ today_label|default('TODAY') }}</strong>
+            ✦ One task at a time
+        </div>
+    </header>
+
+    <section class="todo-progress">
+        <div class="todo-progress-top">
+            <div>
+                <div class="todo-progress-title">Your daily momentum ⚡</div>
+                <div class="todo-progress-caption">
+                    {% if total_tasks == 0 %}
+                        Your next win starts with one task.
+                    {% elif completed_tasks == total_tasks %}
+                        Everything done. You showed up!
+                    {% else %}
+                        {{ completed_tasks }} of {{ total_tasks }} tasks completed. Keep going!
+                    {% endif %}
+                </div>
+            </div>
+            <div class="todo-progress-number">{{ progress }}%</div>
+        </div>
+
+        <div class="todo-progress-track">
+            <div class="todo-progress-fill"
+                 style="--progress: {{ progress }}%;"></div>
+        </div>
+    </section>
+
+    <section class="todo-stats">
+        <div class="todo-stat">
+            <div class="todo-stat-top">
+                <span class="todo-stat-label">All tasks</span>
+                <span class="todo-stat-icon">▤</span>
+            </div>
+            <div class="todo-stat-value">{{ total_tasks }}</div>
+            <div class="todo-stat-note">Your full checklist</div>
+        </div>
+
+        <div class="todo-stat">
+            <div class="todo-stat-top">
+                <span class="todo-stat-label">In progress</span>
+                <span class="todo-stat-icon">◷</span>
+            </div>
+            <div class="todo-stat-value">{{ pending_tasks }}</div>
+            <div class="todo-stat-note">Still on your radar</div>
+        </div>
+
+        <div class="todo-stat">
+            <div class="todo-stat-top">
+                <span class="todo-stat-label">Completed</span>
+                <span class="todo-stat-icon">✓</span>
+            </div>
+            <div class="todo-stat-value">{{ completed_tasks }}</div>
+            <div class="todo-stat-note">Wins you've collected</div>
+        </div>
+    </section>
+
+    <div class="todo-layout">
+        <section class="todo-panel">
+            <div class="todo-panel-heading">
+                <div>
+                    <h2 class="todo-panel-title">Your checklist</h2>
+                    <div class="todo-panel-subtitle">Every little win counts.</div>
+                </div>
+                <span class="todo-count-pill">{{ pending_tasks }} LEFT</span>
+            </div>
+
+            {% if task_list %}
+                {% if pending_tasks > 0 %}
+                    <div class="todo-section-label">↗ Up next</div>
+
+                    <div class="todo-list">
+                        {% for task in task_list if not task['completed'] %}
+                            <article class="todo-item">
+                                <form class="todo-check-form" method="POST"
+                                      action="{{ url_for('toggle_todo', todo_id=task['id']) }}">
+                                    <button class="todo-check-button" type="submit"
+                                            aria-label="Mark task complete"
+                                            title="Mark as complete"></button>
+                                </form>
+
+                                <div class="todo-item-content">
+                                    <div class="todo-item-title">{{ task['title'] }}</div>
+                                    <div class="todo-item-meta">
+                                        {% if task['due_date'] %}
+                                            {% set due = task['due_date'] %}
+                                            {% if today_iso is defined and due < today_iso %}
+                                                <span class="todo-meta-pill overdue">! Overdue · {{ due }}</span>
+                                            {% else %}
+                                                <span class="todo-meta-pill">◷ Due · {{ due }}</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="todo-meta-pill">✦ No deadline</span>
+                                        {% endif %}
+                                        <span class="todo-meta-pill">In progress</span>
+                                    </div>
+                                </div>
+
+                                <form class="todo-delete-form" method="POST"
+                                      action="{{ url_for('delete_todo', todo_id=task['id']) }}"
+                                      onsubmit="return confirm('Delete this task?');">
+                                    <button class="todo-delete-button" type="submit"
+                                            title="Delete task" aria-label="Delete task">×</button>
+                                </form>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% if completed_tasks > 0 %}
+                    <div class="todo-section-label">✓ Done and dusted</div>
+
+                    <div class="todo-list">
+                        {% for task in task_list if task['completed'] %}
+                            <article class="todo-item is-complete">
+                                <form class="todo-check-form" method="POST"
+                                      action="{{ url_for('toggle_todo', todo_id=task['id']) }}">
+                                    <button class="todo-check-button" type="submit"
+                                            aria-label="Mark task incomplete"
+                                            title="Mark as incomplete">✓</button>
+                                </form>
+
+                                <div class="todo-item-content">
+                                    <div class="todo-item-title">{{ task['title'] }}</div>
+                                    <div class="todo-item-meta">
+                                        <span class="todo-meta-pill done">✓ Completed</span>
+                                        {% if task['due_date'] %}
+                                            <span class="todo-meta-pill">Due · {{ task['due_date'] }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <form class="todo-delete-form" method="POST"
+                                      action="{{ url_for('delete_todo', todo_id=task['id']) }}"
+                                      onsubmit="return confirm('Delete this task?');">
+                                    <button class="todo-delete-button" type="submit"
+                                            title="Delete task" aria-label="Delete task">×</button>
+                                </form>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="todo-empty">
+                    <div class="todo-empty-icon">✳</div>
+                    <div class="todo-empty-title">A fresh start.</div>
+                    <div class="todo-empty-text">
+                        No tasks yet. Add your first task and turn that to-do into a ta-da.
+                    </div>
+                </div>
+            {% endif %}
+        </section>
+
+        <aside class="todo-panel">
+            <div class="todo-panel-heading">
+                <div>
+                    <h2 class="todo-panel-title">
+                        Add a task <span style="color: #B8FF65;">＋</span>
+                    </h2>
+                    <div class="todo-panel-subtitle">
+                        Get it out of your head and onto your list.
+                    </div>
+                </div>
+            </div>
+
+            <form class="todo-form" method="POST" action="{{ url_for('todos') }}">
+                <label for="todo-title">What needs doing?</label>
+                <input
+                    class="todo-input"
+                    type="text"
+                    id="todo-title"
+                    name="title"
+                    placeholder="e.g. Finish my assignment"
+                    maxlength="200"
+                    required
+                >
+
+                <label for="todo-due-date">
+                    Deadline <span style="color: #7E8A7E;">(optional)</span>
+                </label>
+                <input
+                    class="todo-date-input"
+                    type="date"
+                    id="todo-due-date"
+                    name="due_date"
+                >
+
+                <button class="todo-add-button" type="submit">
+                    ＋ Add to my list
+                </button>
+            </form>
+
+            <div class="todo-tip">
+                <strong>✦ Tiny productivity tip</strong><br>
+                Pick one important task and start there. Progress beats perfection, every single time.
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

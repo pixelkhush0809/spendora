@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add Income | SPENDORA{% endblock %}
+
+{% block content %}
+<style>
+.income-page {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 30px;
+    color: #e9f5ec;
+    background: #10251c;
+    border: 1px solid #284b37;
+    border-radius: 20px;
+}
+.income-page h1 { margin-bottom: 8px; }
+.income-page .subtitle { color: #a7c5b1; margin-bottom: 25px; }
+.income-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+.income-field { display: flex; flex-direction: column; gap: 8px; }
+.income-field.full { grid-column: 1 / -1; }
+.income-field label { font-weight: 600; color: #d7eadc; }
+.income-field input,
+.income-field select,
+.income-field textarea {
+    width: 100%;
+    padding: 13px;
+    color: #f4fff6;
+    background: #183529;
+    border: 1px solid #3d624b;
+    border-radius: 10px;
+    font: inherit;
+    box-sizing: border-box;
+}
+.income-field option { background: #183529; }
+.income-field input:focus,
+.income-field select:focus,
+.income-field textarea:focus {
+    outline: 2px solid #b5f36b;
+    border-color: #b5f36b;
+}
+.income-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+}
+.income-btn {
+    display: inline-block;
+    padding: 13px 22px;
+    border: 0;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    cursor: pointer;
+}
+.income-btn.primary { background: #b5f36b; color: #10251c; }
+.income-btn.secondary { background: #284b37; color: #fff; }
+@media (max-width: 600px) {
+    .income-page { margin: 15px; padding: 20px; }
+    .income-form { grid-template-columns: 1fr; }
+    .income-field.full, .income-actions { grid-column: 1; }
+}
+</style>
+
+<div class="income-page">
+    <h1>＋ Add Income</h1>
+    <p class="subtitle">Record money coming in and keep your finances on track.</p>
+
+    <form method="POST" action="{{ url_for('add_income') }}" class="income-form">
+        <div class="income-field">
+            <label for="source">Income source</label>
+            <input
+                type="text"
+                id="source"
+                name="source"
+                placeholder="e.g. Monthly salary"
+                required
+                maxlength="150"
+            >
+        </div>
+
+        <div class="income-field">
+            <label for="category">Income category</label>
+            <select id="category" name="category" required>
+                <option value="" disabled
+                    {% if not selected_category %}selected{% endif %}>
+                    Select category
+                </option>
+                {% for category in income_categories %}
+                <option value="{{ category }}"
+                    {% if selected_category == category %}selected{% endif %}>
+                    {{ category }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="income-field">
+            <label for="amount">Amount (₹)</label>
+            <input
+                type="number"
+                id="amount"
+                name="amount"
+                min="0.01"
+                step="0.01"
+                placeholder="0.00"
+                required
+            >
+        </div>
+
+        <div class="income-field">
+            <label for="date">Date</label>
+            <input
+                type="date"
+                id="date"
+                name="date"
+                value="{{ today_date }}"
+                required
+            >
+        </div>
+
+        <div class="income-field full">
+            <label for="notes">Notes (optional)</label>
+            <textarea
+                id="notes"
+                name="notes"
+                rows="3"
+                placeholder="Add any extra details..."
+            ></textarea>
+        </div>
+
+        <div class="income-actions">
+            <button class="income-btn primary" type="submit">Save Income</button>
+            <a class="income-btn secondary" href="{{ url_for('dashboard') }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

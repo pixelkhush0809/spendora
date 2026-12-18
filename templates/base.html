@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}SPENDORA | Personal Expense Tracker{% endblock %}</title>
+
+    <style>
+        :root {
+            --bg: #101713;
+            --sidebar: #151e19;
+            --card: #1a2420;
+            --border: #2b3932;
+            --text: #f3f4f6;
+            --muted: #94a39a;
+            --green: #a3e635;
+            --green-hover: #bef264;
+            --red: #fb7185;
+            --yellow: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .app-layout {
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 245px;
+            padding: 27px 17px 20px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .brand {
+            padding: 0 12px 28px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-name {
+            margin: 0;
+            font-size: 25px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #34d399;
+        }
+
+        .brand-tagline {
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .nav-label {
+            padding: 25px 12px 10px;
+            color: #718078;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            color: #aebbb3;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .sidebar-nav a:hover {
+            background: #202e26;
+            color: #ffffff;
+        }
+
+        .sidebar-nav a.active {
+            background: rgba(163, 230, 53, .12);
+            color: var(--green);
+        }
+
+        .nav-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 24px;
+        }
+
+        /* ACCOUNT CARD AND PIXEL AVATAR */
+
+        .account-card {
+            padding: 15px 12px;
+            margin-bottom: 12px;
+            background: #1b2821;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .account-label {
+            margin-bottom: 10px;
+            color: var(--muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .account-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .account-avatar-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 62px;
+            height: 62px;
+            flex-shrink: 0;
+            background: #26352d;
+            border: 1px solid #3b5143;
+            border-radius: 13px;
+            overflow: hidden;
+            transition: transform .2s ease, border-color .2s ease;
+        }
+
+        .account-avatar-link:hover {
+            transform: scale(1.06);
+            border-color: var(--green);
+        }
+
+        .account-avatar {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        .account-profile-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .account-username {
+            overflow-wrap: anywhere;
+            color: #f9fafb;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .account-subtitle {
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .change-avatar-hint {
+            margin-top: 10px;
+            color: var(--green);
+            font-size: 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .change-avatar-hint:hover {
+            color: var(--green-hover);
+        }
+
+        .logout-link {
+            display: block;
+            padding: 11px 12px;
+            border-radius: 9px;
+            color: var(--red);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .logout-link:hover {
+            background: rgba(251, 113, 133, .1);
+        }
+
+        /* MAIN CONTENT */
+
+        .main-area {
+            min-height: 100vh;
+            margin-left: 245px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* TOPBAR */
+
+        .topbar {
+            min-height: 74px;
+            padding: 14px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            background: rgba(21, 30, 25, .96);
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            z-index: 80;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+        }
+
+        .topbar-title {
+            color: #f9fafb;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .topbar-caption {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .topbar-date {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card);
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .topbar-user {
+            color: #34d399;
+            font-size: 12px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        /* NOTIFICATION BELL */
+
+        .notification-wrapper {
+            position: relative;
+        }
+
+        .notification-button {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: var(--card);
+            color: var(--text);
+            font-size: 19px;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .notification-button:hover {
+            border-color: var(--green);
+            background: #26352d;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50px;
+            background: var(--red);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            border: 2px solid var(--sidebar);
+        }
+
+        .notification-count.hidden {
+            display: none;
+        }
+
+        /* NOTIFICATION PANEL */
+
+        .notification-panel {
+            display: none;
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 320px;
+            max-width: calc(100vw - 30px);
+            background: #1a2420;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, .4);
+            overflow: hidden;
+            z-index: 200;
+        }
+
+        .notification-panel.show {
+            display: block;
+            animation: notificationAppear .18s ease;
+        }
+
+        @keyframes notificationAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-7px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .notification-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .notification-heading {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .notification-subheading {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .notification-close {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .notification-list {
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            padding: 13px 16px;
+            border-bottom: 1px solid rgba(43, 57, 50, .6);
+            text-decoration: none;
+            transition: background .2s ease;
+        }
+
+        .notification-item:hover {
+            background: #26352d;
+        }
+
+        .notification-icon {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: rgba(163, 230, 53, .1);
+            font-size: 16px;
+        }
+
+        .notification-item.overdue .notification-icon {
+            background: rgba(251, 113, 133, .12);
+        }
+
+        .notification-item.due-today .notification-icon {
+            background: rgba(251, 191, 36, .12);
+        }
+
+        .notification-text {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .notification-task {
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-time {
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .notification-empty {
+            padding: 28px 16px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .notification-footer {
+            padding: 13px 16px;
+            text-align: center;
+            border-top: 1px solid var(--border);
+        }
+
+        .notification-footer a {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .notification-footer a:hover {
+            color: var(--green-hover);
+        }
+
+        /* PAGE CONTENT */
+
+        .page-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash-container {
+            padding: 15px 30px 0;
+        }
+
+        .flash-message {
+            margin-bottom: 10px;
+            padding: 13px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card);
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        .flash-message.success {
+            border-color: rgba(52, 211, 153, .4);
+            color: #6ee7b7;
+        }
+
+        .flash-message.error,
+        .flash-message.danger {
+            border-color: rgba(251, 113, 133, .4);
+            color: var(--red);
+        }
+
+        .flash-message.warning {
+            border-color: rgba(251, 191, 36, .4);
+            color: #fbbf24;
+        }
+
+        /* FOOTER */
+
+        .app-footer {
+            padding: 18px 30px;
+            color: #718078;
+            font-size: 11px;
+            text-align: center;
+            border-top: 1px solid var(--border);
+        }
+
+        /* MOBILE NAVIGATION */
+
+        .mobile-menu-button {
+            display: none;
+            padding: 8px 11px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @media (max-width: 1000px) {
+            .topbar {
+                padding: 14px 18px;
+            }
+
+            .topbar-right {
+                gap: 8px;
+            }
+
+            .topbar-date {
+                font-size: 11px;
+                padding: 8px 9px;
+            }
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                width: 260px;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-area {
+                margin-left: 0;
+            }
+
+            .mobile-menu-button {
+                display: inline-block;
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, .55);
+                z-index: 90;
+            }
+
+            .flash-container {
+                padding: 14px 18px 0;
+            }
+
+            .app-footer {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .topbar {
+                align-items: flex-start;
+                gap: 10px;
+                padding: 12px;
+            }
+
+            .topbar-left {
+                gap: 8px;
+            }
+
+            .topbar-title {
+                font-size: 13px;
+            }
+
+            .topbar-caption {
+                font-size: 10px;
+            }
+
+            .topbar-right {
+                flex-direction: row;
+                align-items: center;
+                gap: 7px;
+            }
+
+            .topbar-date {
+                padding: 6px 8px;
+                font-size: 10px;
+            }
+
+            .topbar-user {
+                display: none;
+            }
+
+            .notification-button {
+                width: 35px;
+                height: 35px;
+            }
+
+            .notification-panel {
+                right: -5px;
+                width: 290px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .topbar-date {
+                white-space: normal;
+                text-align: center;
+            }
+
+            .topbar-title {
+                max-width: 155px;
+                line-height: 1.4;
+            }
+        }
+    </style>
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+<div class="app-layout">
+
+    {% if session.get('user_id') %}
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-name">SPENDORA</div>
+            <div class="brand-tagline">Your money. Your control.</div>
+        </div>
+
+        <div class="nav-label">Workspace</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('dashboard') }}"
+               class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <span class="nav-icon">⌂</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('add_income') }}"
+               class="{% if request.endpoint == 'add_income' %}active{% endif %}">
+                <span class="nav-icon">↗</span>
+                <span>Add Income</span>
+            </a>
+
+            <a href="{{ url_for('add_expense') }}"
+               class="{% if request.endpoint == 'add_expense' %}active{% endif %}">
+                <span class="nav-icon">↘</span>
+                <span>Add Expense</span>
+            </a>
+
+            <a href="{{ url_for('transactions') }}"
+               class="{% if request.endpoint in ['transactions', 'edit_transaction', 'delete_transaction'] %}active{% endif %}">
+                <span class="nav-icon">⇄</span>
+                <span>Transactions</span>
+            </a>
+
+        </nav>
+
+        <div class="nav-label">Manage</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('budget') }}"
+               class="{% if request.endpoint == 'budget' %}active{% endif %}">
+                <span class="nav-icon">▤</span>
+                <span>Budgets</span>
+            </a>
+
+            <a href="{{ url_for('reports') }}"
+               class="{% if request.endpoint == 'reports' %}active{% endif %}">
+                <span class="nav-icon">▥</span>
+                <span>Reports</span>
+            </a>
+
+            <a href="{{ url_for('todos') }}"
+               class="{% if request.endpoint in ['todos', 'toggle_todo', 'delete_todo'] %}active{% endif %}">
+                <span class="nav-icon">✓</span>
+                <span>To-do List</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="account-card">
+
+                <div class="account-label">Signed in as</div>
+
+                <div class="account-profile">
+
+                    <a href="{{ url_for('choose_avatar') }}"
+                       class="account-avatar-link"
+                       title="Change your pixel doll">
+
+                        <img
+                            src="{{ url_for('static', filename='avatar/' + session.get('avatar', 'girl_1.png')) }}"
+                            alt="Your pixel doll"
+                            class="account-avatar">
+
+                    </a>
+
+                    <div class="account-profile-info">
+
+                        <div class="account-username">
+                            {{ session.get('username', 'User') }}
+                        </div>
+
+                        <div class="account-subtitle">
+                            Personal Account
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <a href="{{ url_for('choose_avatar') }}"
+                   class="change-avatar-hint">
+                    ✦ Change pixel doll
+                </a>
+
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                ↪ &nbsp; Log Out
+            </a>
+
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    {% endif %}
+
+    <div class="main-area">
+
+        {% if session.get('user_id') %}
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button
+                    class="mobile-menu-button"
+                    id="mobileMenuButton"
+                    type="button"
+                    aria-label="Open navigation menu"
+                    aria-expanded="false"
+                >☰</button>
+
+                <div>
+                    <div class="topbar-title">SPENDORA</div>
+                    <div class="topbar-caption">
+                        Your money. Your control.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <!-- NOTIFICATION BELL -->
+                <div class="notification-wrapper">
+
+                    <button
+                        type="button"
+                        class="notification-button"
+                        id="notificationButton"
+                        aria-label="Open reminders"
+                        aria-expanded="false"
+                        aria-controls="notificationPanel"
+                    >
+                        🔔
+
+                        <span
+                            class="notification-count hidden"
+                            id="notificationCount"
+                        >0</span>
+
+                    </button>
+
+                    <!-- Notification panel -->
+                    <div
+                        class="notification-panel"
+                        id="notificationPanel"
+                        aria-hidden="true"
+                    >
+
+                        <div class="notification-header">
+
+                            <div>
+                                <div class="notification-heading">
+                                    Reminders
+                                </div>
+
+                                <div class="notification-subheading">
+                                    Your upcoming and overdue tasks
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="notification-close"
+                                id="notificationClose"
+                                aria-label="Close reminders"
+                            >×</button>
+
+                        </div>
+
+                        <div class="notification-list" id="notificationList">
+
+                            {% if reminder_tasks is defined and reminder_tasks %}
+
+                                {% for task in reminder_tasks %}
+
+                                    {% set task_due = task['due_date'] or '' %}
+
+                                    {% if task_due < today_iso %}
+                                        {% set reminder_status = 'overdue' %}
+                                        {% set reminder_icon = '!' %}
+                                        {% set reminder_label = 'Overdue' %}
+
+                                    {% elif task_due == today_iso %}
+                                        {% set reminder_status = 'due-today' %}
+                                        {% set reminder_icon = '◷' %}
+                                        {% set reminder_label = 'Due today' %}
+
+                                    {% else %}
+                                        {% set reminder_status = '' %}
+                                        {% set reminder_icon = '✓' %}
+                                        {% set reminder_label = 'Upcoming' %}
+                                    {% endif %}
+
+                                    <a
+                                        href="{{ url_for('todos') }}"
+                                        class="notification-item {{ reminder_status }}"
+                                    >
+
+                                        <div class="notification-icon">
+                                            {{ reminder_icon }}
+                                        </div>
+
+                                        <div class="notification-text">
+
+                                            <div class="notification-task">
+                                                {{ task['display_title'] if 'display_title' in task.keys() else task['title'] }}
+                                            </div>
+
+                                            <div class="notification-time">
+                                                {{ reminder_label }}
+                                                {% if task_due %}
+                                                    · {{ task_due }}
+                                                {% endif %}
+                                            </div>
+
+                                        </div>
+
+                                    </a>
+
+                                {% endfor %}
+
+                            {% else %}
+
+                                <div class="notification-empty">
+                                    ✨ No reminders right now.
+                                    <br>
+                                    Enjoy your day!
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="notification-footer">
+                            <a href="{{ url_for('todos') }}">
+                                View all tasks →
+                            </a>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="topbar-date">
+                    📅 {{ current_date }}
+                </div>
+
+                <div class="topbar-user">
+                    {{ session.get('username', 'User') }}
+                </div>
+
+            </div>
+
+        </header>
+
+        {% endif %}
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                <div class="flash-container">
+
+                    {% for category, message in messages %}
+
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% endwith %}
+
+        <main class="page-content">
+
+            {% block page_heading %}{% endblock %}
+            {% block content %}{% endblock %}
+
+        </main>
+
+        {% if session.get('user_id') %}
+
+            <footer class="app-footer">
+                SPENDORA · Make every rupee count.
+            </footer>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- MOBILE SIDEBAR AND NOTIFICATION SCRIPT -->
+
+
+<!-- MOBILE SIDEBAR AND NOTIFICATION SCRIPT -->
+
+<script>
+(function () {
+    "use strict";
+
+    /* MOBILE SIDEBAR */
+
+    const sidebar = document.getElementById("sidebar");
+    const menuButton = document.getElementById("mobileMenuButton");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    if (sidebar && menuButton && overlay) {
+        function openMenu() {
+            sidebar.classList.add("open");
+            overlay.classList.add("show");
+            menuButton.setAttribute("aria-expanded", "true");
+        }
+
+        function closeMenu() {
+            sidebar.classList.remove("open");
+            overlay.classList.remove("show");
+            menuButton.setAttribute("aria-expanded", "false");
+        }
+
+        menuButton.addEventListener("click", function () {
+            if (sidebar.classList.contains("open")) {
+                closeMenu();
+            } else {
+                openMenu();
+            }
+        });
+
+        overlay.addEventListener("click", closeMenu);
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closeMenu();
+            }
+        });
+    }
+
+    /* NOTIFICATION PANEL */
+
+    const notificationButton =
+        document.getElementById("notificationButton");
+
+    const notificationPanel =
+        document.getElementById("notificationPanel");
+
+    const notificationList =
+        document.getElementById("notificationList");
+
+    const notificationClose =
+        document.getElementById("notificationClose");
+
+    const notificationCount =
+        document.getElementById("notificationCount");
+
+    if (!notificationButton || !notificationPanel || !notificationList) {
+        return;
+    }
+
+    function updateNotificationCount(count) {
+        if (!notificationCount) return;
+
+        notificationCount.textContent = count;
+        notificationCount.classList.toggle("hidden", count === 0);
+    }
+
+    function showEmptyReminders() {
+        notificationList.replaceChildren();
+
+        const empty = document.createElement("div");
+        empty.className = "notification-empty";
+        empty.textContent = "✨ No reminders right now. Enjoy your day!";
+
+        notificationList.appendChild(empty);
+        updateNotificationCount(0);
+    }
+
+    async function loadReminders() {
+        notificationList.textContent = "Loading reminders...";
+
+        try {
+            const response = await fetch("/api/reminders", {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                },
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Request failed: " + response.status);
+            }
+
+            const data = await response.json();
+
+            const reminders = Array.isArray(data.reminders)
+                ? data.reminders
+                : [];
+
+            notificationList.replaceChildren();
+            updateNotificationCount(reminders.length);
+
+            if (reminders.length === 0) {
+                showEmptyReminders();
+                return;
+            }
+
+            reminders.forEach(function (task) {
+                const item = document.createElement("a");
+                item.href = "/todos";
+                item.className = "notification-item";
+
+                const icon = document.createElement("div");
+                icon.className = "notification-icon";
+
+                const text = document.createElement("div");
+                text.className = "notification-text";
+
+                const title = document.createElement("div");
+                title.className = "notification-task";
+                title.textContent = task.title || "Untitled task";
+
+                const time = document.createElement("div");
+                time.className = "notification-time";
+
+                const status = task.status || "Upcoming";
+
+                time.textContent = status +
+                    (task.due_date ? " · " + task.due_date : "");
+
+                if (status === "Overdue") {
+                    item.classList.add("overdue");
+                    icon.textContent = "!";
+                } else if (status === "Due today") {
+                    item.classList.add("due-today");
+                    icon.textContent = "◷";
+                } else {
+                    icon.textContent = "✓";
+                }
+
+                text.appendChild(title);
+                text.appendChild(time);
+
+                item.appendChild(icon);
+                item.appendChild(text);
+
+                notificationList.appendChild(item);
+            });
+
+        } catch (error) {
+            console.error("Notification loading error:", error);
+
+            notificationList.textContent =
+                "Unable to load reminders. Please try again.";
+
+            updateNotificationCount(0);
+        }
+    }
+
+    function openNotifications() {
+        notificationPanel.classList.add("show");
+        notificationPanel.setAttribute("aria-hidden", "false");
+        notificationButton.setAttribute("aria-expanded", "true");
+
+        loadReminders();
+    }
+
+    function closeNotifications() {
+        notificationPanel.classList.remove("show");
+        notificationPanel.setAttribute("aria-hidden", "true");
+        notificationButton.setAttribute("aria-expanded", "false");
+    }
+
+    notificationButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (notificationPanel.classList.contains("show")) {
+            closeNotifications();
+        } else {
+            openNotifications();
+        }
+    });
+
+    if (notificationClose) {
+        notificationClose.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            closeNotifications();
+        });
+    }
+
+    notificationPanel.addEventListener("click", function (event) {
+        event.stopPropagation();
+    });
+
+    document.addEventListener("click", function () {
+        closeNotifications();
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeNotifications();
+        }
+    });
+
+})();
+</script>
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/script.js') }}?v=8"></script>
+{% endblock %}
+
+</body>
+</html>
